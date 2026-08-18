@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * CLI — design v0.4 §3.6.
  *
