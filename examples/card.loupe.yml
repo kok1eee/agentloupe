@@ -1,0 +1,27 @@
+# agentloupe v0.1 canonical example.
+# This file is the canonical `card` preset. Keep in sync with src/presets.ts.
+# Regenerate expected output with: bun run scripts/build_examples.ts --update
+
+layers:
+  - type: box
+    grid: { cols: 12, col: 1, span: 4, gap: 16 }
+    pad: 24
+    radius: 12
+    background: "#ffffff"
+    box_shadow: 0px 8px 24px 0px rgba(0, 0, 0, 0.08)
+
+  - type: box
+    grid: { cols: 12, col: 5, span: 8 }
+    pad: 24
+    children:
+      - type: heading
+        text: "Built for the front-end engineer agent."
+        size: 32
+        weight: 700
+      - type: paragraph
+        text: "Iterate with natural language."
+        size: 18
+      - type: link
+        text: "Try it"
+        href: "/start"
+        variant: inline
