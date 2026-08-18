@@ -1,5 +1,11 @@
-import { describe, it, expect } from 'vitest';
-import { parseBoxShadow, parseColor, isValidBoxShadow, BOX_SHADOW_RE, COLOR_RE } from '../src/box_shadow.js';
+import { describe, expect, it } from 'vitest';
+import {
+  BOX_SHADOW_RE,
+  COLOR_RE,
+  isValidBoxShadow,
+  parseBoxShadow,
+  parseColor,
+} from '../src/box_shadow.js';
 import { SpecError } from '../src/errors.js';
 
 describe('BOX_SHADOW_RE', () => {

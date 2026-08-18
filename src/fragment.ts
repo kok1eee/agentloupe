@@ -37,7 +37,7 @@ export function isAllowedUrl(value: string, path: string): void {
       fix: `"${value}" has no scheme. Use an absolute path like "/start" or a relative path like "./start.html".`,
     });
   }
-  const scheme = (schemeMatch[1] ?? '').toLowerCase() + ':';
+  const scheme = `${(schemeMatch[1] ?? '').toLowerCase()}:`;
   if (!ALLOWED_URL_SCHEMES.has(scheme)) {
     throw new SpecError({
       code: 'invalid_url_scheme',
@@ -151,16 +151,16 @@ export function validateFragment(fragment: unknown, path: string): Fragment {
   }
 
   // URL scheme validation for href/src
-  if (tagName === 'a' && typeof attrObj['href'] === 'string') {
-    isAllowedUrl(attrObj['href'], `${path}/attrs/href`);
+  if (tagName === 'a' && typeof attrObj.href === 'string') {
+    isAllowedUrl(attrObj.href, `${path}/attrs/href`);
   }
-  if (tagName === 'img' && typeof attrObj['src'] === 'string') {
-    isAllowedUrl(attrObj['src'], `${path}/attrs/src`);
+  if (tagName === 'img' && typeof attrObj.src === 'string') {
+    isAllowedUrl(attrObj.src, `${path}/attrs/src`);
   }
 
   // target=_blank requires rel=noopener noreferrer
-  if (tagName === 'a' && attrObj['target'] === '_blank') {
-    const rel = attrObj['rel'];
+  if (tagName === 'a' && attrObj.target === '_blank') {
+    const rel = attrObj.rel;
     if (typeof rel !== 'string' || !rel.includes('noopener') || !rel.includes('noreferrer')) {
       throw new SpecError({
         code: 'unsafe_fragment',

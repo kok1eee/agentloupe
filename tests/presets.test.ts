@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { cardPreset, getPreset, PRESETS } from '../src/presets.js';
 
 describe('cardPreset', () => {

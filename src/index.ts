@@ -4,60 +4,60 @@
  * Named exports only. No default export (avoid dual-package hazard).
  */
 
-// Spec model
-export type {
-  Spec,
-  Layer,
-  LayerType,
-  BoxLayer,
-  HeadingLayer,
-  ParagraphLayer,
-  LinkLayer,
-  ImageLayer,
-  InputLayer,
-  ListLayer,
-  GridSpec,
-  TransformEntry,
-  Fragment,
-  FragmentTag,
-  RenderMeta,
-  RenderOutput,
-} from './types.js';
-export { FRAGMENT_ATTR_ALLOWLIST } from './types.js';
-
-// Spec parsing + validation
-export { loadSpec, parseInput, validateSpec, detectFormat } from './spec.js';
-
 // Validation helpers
-export { parseBoxShadow, parseColor, isValidBoxShadow, BOX_SHADOW_RE, COLOR_RE } from './box_shadow.js';
 export {
-  validateTransformEntry,
-  validateTransforms,
+  BOX_SHADOW_RE,
+  COLOR_RE,
+  isValidBoxShadow,
+  parseBoxShadow,
+  parseColor,
+} from './box_shadow.js';
+export type { JsonPointer, SpecErrorCode, SpecErrorJSON, SpecErrorLevel } from './errors.js';
+// Error types
+export { isValidJsonPointer, jsonPointer, levenshtein, SpecError } from './errors.js';
+export { isAllowedUrl, validateFragment, validateFragments } from './fragment.js';
+export { buildLayout } from './layout.js';
+export type { PresetName } from './presets.js';
+// Presets
+export { cardPreset, getPreset, PRESETS } from './presets.js';
+// Renderers
+export { render, renderWithMeta } from './render_html.js';
+// Schema
+export { buildSchema, buildSchemaMarkdown } from './schema.js';
+// Spec parsing + validation
+export { detectFormat, loadSpec, parseInput, validateSpec } from './spec.js';
+export {
+  ANGLE_FUNCTIONS,
+  ANGLE_UNITS,
+  LENGTH_FUNCTIONS,
+  LENGTH_UNITS,
+  NUMBER_FUNCTIONS,
   serializeTransformEntry,
   serializeTransforms,
   TRANSFORM_FUNCTIONS,
-  LENGTH_FUNCTIONS,
-  ANGLE_FUNCTIONS,
-  NUMBER_FUNCTIONS,
-  LENGTH_UNITS,
-  ANGLE_UNITS,
+  validateTransformEntry,
+  validateTransforms,
 } from './transform.js';
-export { validateFragment, validateFragments, isAllowedUrl } from './fragment.js';
-
-// Error types
-export { SpecError, levenshtein, jsonPointer, isValidJsonPointer } from './errors.js';
-export type { SpecErrorCode, SpecErrorLevel, SpecErrorJSON, JsonPointer } from './errors.js';
-
-// Renderers
-export { render, renderWithMeta } from './render_html.js';
-export { buildLayout } from './layout.js';
-
-// Schema
-export { buildSchema, buildSchemaMarkdown } from './schema.js';
-
-// Presets
-export { cardPreset, getPreset, PRESETS } from './presets.js';
-export type { PresetName } from './presets.js';
+// Spec model
+export type {
+  BoxLayer,
+  Fragment,
+  FragmentTag,
+  GridSpec,
+  HeadingLayer,
+  ImageLayer,
+  InputLayer,
+  Layer,
+  LayerType,
+  LinkLayer,
+  ListLayer,
+  ParagraphLayer,
+  RenderMeta,
+  RenderOutput,
+  Spec,
+  TransformEntry,
+} from './types.js';
+export { FRAGMENT_ATTR_ALLOWLIST } from './types.js';
 
 // Version
 export { VERSION } from './version.js';

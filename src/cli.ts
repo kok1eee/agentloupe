@@ -11,17 +11,17 @@
  * Exit codes: 0 success / 1 spec error / 2 runtime/IO / 3 internal.
  */
 
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { Command } from 'commander';
-import * as fs from 'fs';
-import * as path from 'path';
-import { loadSpec } from './spec.js';
+import * as YAML from 'yaml';
+import { SpecError } from './errors.js';
+import { getPreset, PRESETS } from './presets.js';
 import { render, renderWithMeta } from './render_html.js';
 import { buildSchema, buildSchemaMarkdown } from './schema.js';
-import { getPreset, PRESETS } from './presets.js';
+import { loadSpec } from './spec.js';
 import { VERSION } from './version.js';
 import { startWatch } from './watch.js';
-import { SpecError } from './errors.js';
-import * as YAML from 'yaml';
 
 const program = new Command();
 
@@ -33,7 +33,7 @@ program.exitOverride();
 
 program
   .name('agentloupe')
-  .description('Loop engineering — front-end engineer agent\'s eye. Iterative HTML+CSS layout.')
+  .description("Loop engineering — front-end engineer agent's eye. Iterative HTML+CSS layout.")
   .version(VERSION);
 
 // Arg-count enforcement is done in each action handler (see below). The
@@ -51,83 +51,92 @@ program
   .option('-o, --output <path>', 'Output path. Default: <spec-dir>/index.html, or "-" for stdout.')
   .option('--stdin', 'Read spec from stdin (auto-detect YAML/JSON)')
   .option('--source-comment', 'Embed source path + version in HTML comment')
-  .action(async (spec: string[], opts: { output?: string; stdin?: boolean; sourceComment?: boolean }, command: Command) => {
-    try {
-      // Variadic [spec...] — commander gives us the array. We enforce
-      // exactly-one-spec semantics in enforceSingleArg.
-      enforceSingleArg('render', command.args);
-      const firstSpec = spec[0];
-      // Validate spec arg count via the locked SpecError codes.
-      if (!firstSpec) {
-        throw new SpecError({
-          code: 'missing_spec',
-          path: '',
-          value: null,
-          expected: '1 <spec> argument for "render"',
-          fix: opts.stdin ? 'Reading from stdin; pass "-" as <spec>.' : 'Provide a spec file path or use --stdin.',
-        });
-      }
-      let content: string;
-      let sourcePath: string | undefined;
-      let specDir: string | undefined;
-      if (opts.stdin) {
-        content = await readStdin();
-        sourcePath = undefined;
-      } else if (firstSpec === '-') {
-        content = await readStdin();
-        sourcePath = undefined;
-      } else {
-        try {
-          content = fs.readFileSync(firstSpec, 'utf-8');
-        } catch (e) {
+  .action(
+    async (
+      spec: string[],
+      opts: { output?: string; stdin?: boolean; sourceComment?: boolean },
+      command: Command,
+    ) => {
+      try {
+        // Variadic [spec...] — commander gives us the array. We enforce
+        // exactly-one-spec semantics in enforceSingleArg.
+        enforceSingleArg('render', command.args);
+        const firstSpec = spec[0];
+        // Validate spec arg count via the locked SpecError codes.
+        if (!firstSpec) {
           throw new SpecError({
-            code: 'spec_read_error',
-            path: firstSpec,
+            code: 'missing_spec',
+            path: '',
             value: null,
-            expected: 'readable file',
-            fix: (e as Error).message,
+            expected: '1 <spec> argument for "render"',
+            fix: opts.stdin
+              ? 'Reading from stdin; pass "-" as <spec>.'
+              : 'Provide a spec file path or use --stdin.',
           });
         }
-        sourcePath = path.resolve(firstSpec);
-        specDir = path.dirname(sourcePath);
-      }
-
-      const { spec: parsedSpec, errors } = loadSpec(content);
-      if (errors.length > 0) {
-        process.stderr.write(formatErrors(errors));
-        process.exit(1);
-      }
-
-      const out = opts.sourceComment
-        ? renderWithMeta(parsedSpec, { version: VERSION, sourcePath })
-        : render(parsedSpec);
-
-      if (opts.output === '-') {
-        process.stdout.write(out.html);
-      } else {
-        const target = opts.output ?? (specDir ? path.join(specDir, 'index.html') : './index.html');
-        try {
-          fs.writeFileSync(target, out.html, 'utf-8');
-          process.stdout.write(`[agentloupe] wrote ${target} (${out.html.length} bytes)\n`);
-        } catch (e) {
-          throw new SpecError({
-            code: 'output_write_error',
-            path: target,
-            value: null,
-            expected: 'writable path',
-            fix: (e as Error).message,
-          });
+        let content: string;
+        let sourcePath: string | undefined;
+        let specDir: string | undefined;
+        if (opts.stdin) {
+          content = await readStdin();
+          sourcePath = undefined;
+        } else if (firstSpec === '-') {
+          content = await readStdin();
+          sourcePath = undefined;
+        } else {
+          try {
+            content = fs.readFileSync(firstSpec, 'utf-8');
+          } catch (e) {
+            throw new SpecError({
+              code: 'spec_read_error',
+              path: firstSpec,
+              value: null,
+              expected: 'readable file',
+              fix: (e as Error).message,
+            });
+          }
+          sourcePath = path.resolve(firstSpec);
+          specDir = path.dirname(sourcePath);
         }
+
+        const { spec: parsedSpec, errors } = loadSpec(content);
+        if (errors.length > 0) {
+          process.stderr.write(formatErrors(errors));
+          process.exit(1);
+        }
+
+        const out = opts.sourceComment
+          ? renderWithMeta(parsedSpec, { version: VERSION, sourcePath })
+          : render(parsedSpec);
+
+        if (opts.output === '-') {
+          process.stdout.write(out.html);
+        } else {
+          const target =
+            opts.output ?? (specDir ? path.join(specDir, 'index.html') : './index.html');
+          try {
+            fs.writeFileSync(target, out.html, 'utf-8');
+            process.stdout.write(`[agentloupe] wrote ${target} (${out.html.length} bytes)\n`);
+          } catch (e) {
+            throw new SpecError({
+              code: 'output_write_error',
+              path: target,
+              value: null,
+              expected: 'writable path',
+              fix: (e as Error).message,
+            });
+          }
+        }
+      } catch (e) {
+        if (e instanceof SpecError) {
+          process.stderr.write(`${e.toString()}\n`);
+          process.exit(e.code === 'spec_read_error' || e.code === 'output_write_error' ? 2 : 1);
+        }
+        process.stderr.write(`[agentloupe] ${(e as Error).message}\n`);
+        process.exit(3);
       }
-    } catch (e) {
-      if (e instanceof SpecError) {
-        process.stderr.write(e.toString() + '\n');
-        process.exit(e.code === 'spec_read_error' || e.code === 'output_write_error' ? 2 : 1);
-      }
-      process.stderr.write(`[agentloupe] ${(e as Error).message}\n`);
-      process.exit(3);
-    }
-  });
+    },
+  );
 
 program
   .command('watch')
@@ -156,7 +165,7 @@ program
       });
     } catch (e) {
       if (e instanceof SpecError) {
-        process.stderr.write(e.toString() + '\n');
+        process.stderr.write(`${e.toString()}\n`);
         process.exit(1);
       }
       process.stderr.write(`[agentloupe] ${(e as Error).message}\n`);
@@ -208,9 +217,9 @@ program
   .action((opts: { json?: boolean; md?: boolean }) => {
     try {
       if (opts.md) {
-        process.stdout.write(buildSchemaMarkdown() + '\n');
+        process.stdout.write(`${buildSchemaMarkdown()}\n`);
       } else {
-        process.stdout.write(JSON.stringify(buildSchema(), null, 2) + '\n');
+        process.stdout.write(`${JSON.stringify(buildSchema(), null, 2)}\n`);
       }
     } catch (e) {
       process.stderr.write(`[agentloupe] ${(e as Error).message}\n`);
@@ -255,21 +264,21 @@ program
         errors: errors.map((e) => e.toJSON()),
       };
       if (opts.json) {
-        process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+        process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
       } else {
         if (result.valid) {
           process.stdout.write('OK: spec is valid\n');
         } else {
           process.stdout.write(`FAIL: ${errors.length} error(s)\n`);
           for (const e of errors) {
-            process.stdout.write(e.toString() + '\n');
+            process.stdout.write(`${e.toString()}\n`);
           }
         }
       }
       if (errors.length > 0) process.exit(1);
     } catch (e) {
       if (e instanceof SpecError) {
-        process.stderr.write(e.toString() + '\n');
+        process.stderr.write(`${e.toString()}\n`);
         process.exit(e.code === 'spec_read_error' ? 2 : 1);
       }
       throw e;
@@ -318,7 +327,7 @@ function defaultWatchOutput(specPath: string): string {
  * Format SpecError[] for stderr output.
  */
 function formatErrors(errors: SpecError[]): string {
-  return errors.map((e) => e.toString()).join('\n') + '\n';
+  return `${errors.map((e) => e.toString()).join('\n')}\n`;
 }
 
 export function main(argv: string[]): void {
@@ -328,7 +337,7 @@ export function main(argv: string[]): void {
   // Catch any SpecError thrown from action handlers (which may be async).
   process.on('uncaughtException', (e) => {
     if (e instanceof SpecError) {
-      process.stderr.write(e.toString() + '\n');
+      process.stderr.write(`${e.toString()}\n`);
       process.exit(1);
     }
     process.stderr.write(`[agentloupe] ${(e as Error).message}\n`);
@@ -336,7 +345,7 @@ export function main(argv: string[]): void {
   });
   process.on('unhandledRejection', (reason) => {
     if (reason instanceof SpecError) {
-      process.stderr.write(reason.toString() + '\n');
+      process.stderr.write(`${reason.toString()}\n`);
       process.exit(1);
     }
     if (reason instanceof Error) {
@@ -350,7 +359,7 @@ export function main(argv: string[]): void {
     program.parse(argv);
   } catch (e) {
     if (e instanceof SpecError) {
-      process.stderr.write(e.toString() + '\n');
+      process.stderr.write(`${e.toString()}\n`);
       process.exit(1);
     }
     // commander errors with exitOverride are caught here.

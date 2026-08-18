@@ -1,11 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import {
-  SpecError,
-  levenshtein,
-  jsonPointer,
-  isValidJsonPointer,
-  type SpecErrorJSON,
-} from '../src/errors.js';
+import { describe, expect, it } from 'vitest';
+import { isValidJsonPointer, jsonPointer, levenshtein, SpecError } from '../src/errors.js';
 
 describe('SpecError', () => {
   it('serializes toJSON with stable key order', () => {
@@ -17,14 +11,7 @@ describe('SpecError', () => {
       fix: 'Remove unknown field "foo".',
     });
     const json = e.toJSON();
-    expect(Object.keys(json)).toEqual([
-      'code',
-      'level',
-      'path',
-      'value',
-      'expected',
-      'fix',
-    ]);
+    expect(Object.keys(json)).toEqual(['code', 'level', 'path', 'value', 'expected', 'fix']);
     expect(json.code).toBe('unknown_field');
     expect(json.level).toBe('error');
   });
@@ -37,7 +24,9 @@ describe('SpecError', () => {
       expected: '<x>px <y>px <blur>px [<spread>px] <color>',
       fix: 'Add units: "0px 8px 24px 0px rgba(0, 0, 0, 0.08)".',
     });
-    expect(e.toString()).toBe('[invalid_box_shadow] /layers/0: Add units: "0px 8px 24px 0px rgba(0, 0, 0, 0.08)".');
+    expect(e.toString()).toBe(
+      '[invalid_box_shadow] /layers/0: Add units: "0px 8px 24px 0px rgba(0, 0, 0, 0.08)".',
+    );
   });
 
   it('level defaults to error', () => {

@@ -10,8 +10,6 @@
  *   - We want rich descriptions for LLM agents
  */
 
-import type { Spec } from './types.js';
-
 /**
  * JSON Schema draft 2020-12 representation of the Spec.
  */
@@ -322,11 +320,7 @@ function transformEntry(fn: string): SchemaNode {
       required: [fn],
     };
   }
-  if (
-    fn === 'translate' ||
-    fn === 'translateX' ||
-    fn === 'translateY'
-  ) {
+  if (fn === 'translate' || fn === 'translateX' || fn === 'translateY') {
     return {
       type: 'object',
       additionalProperties: false,
@@ -386,10 +380,18 @@ export function buildSchemaMarkdown(): string {
   lines.push('');
   lines.push('| type | required fields | optional fields |');
   lines.push('|---|---|---|');
-  lines.push('| box | (none) | id, grid, background, radius, box_shadow, pad, gap, transform, fragments, children |');
-  lines.push('| heading | text | id, grid, size (default 32), weight (default 700), color, align, transform |');
-  lines.push('| paragraph | text | id, grid, size (default 16), color, align, transform, fragments |');
-  lines.push('| link | text, href | id, grid, variant (inline/button), target (_self/_blank), transform |');
+  lines.push(
+    '| box | (none) | id, grid, background, radius, box_shadow, pad, gap, transform, fragments, children |',
+  );
+  lines.push(
+    '| heading | text | id, grid, size (default 32), weight (default 700), color, align, transform |',
+  );
+  lines.push(
+    '| paragraph | text | id, grid, size (default 16), color, align, transform, fragments |',
+  );
+  lines.push(
+    '| link | text, href | id, grid, variant (inline/button), target (_self/_blank), transform |',
+  );
   lines.push('| image | src, alt | id, grid, width, height, object_fit, transform |');
   lines.push('| input | input_type | id, grid, placeholder, name, transform |');
   lines.push('| list | items | id, grid, variant (ul/ol), transform |');

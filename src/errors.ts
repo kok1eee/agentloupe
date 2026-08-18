@@ -129,11 +129,7 @@ export function levenshtein(a: string, b: string): number {
     curr[0] = i;
     for (let j = 1; j <= b.length; j++) {
       const cost = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1;
-      curr[j] = Math.min(
-        (curr[j - 1] ?? 0) + 1,
-        (prev[j] ?? 0) + 1,
-        (prev[j - 1] ?? 0) + cost,
-      );
+      curr[j] = Math.min((curr[j - 1] ?? 0) + 1, (prev[j] ?? 0) + 1, (prev[j - 1] ?? 0) + cost);
     }
     for (let j = 0; j <= b.length; j++) prev[j] = curr[j] ?? 0;
   }
@@ -146,12 +142,7 @@ export function levenshtein(a: string, b: string): number {
  */
 export function jsonPointer(segments: ReadonlyArray<string | number>): JsonPointer {
   if (segments.length === 0) return '';
-  return (
-    '/' +
-    segments
-      .map((s) => String(s).replace(/~/g, '~0').replace(/\//g, '~1'))
-      .join('/')
-  );
+  return `/${segments.map((s) => String(s).replace(/~/g, '~0').replace(/\//g, '~1')).join('/')}`;
 }
 
 /**

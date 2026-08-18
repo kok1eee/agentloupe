@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { validateFragment, validateFragments, isAllowedUrl } from '../src/fragment.js';
+import { describe, expect, it } from 'vitest';
 import { SpecError } from '../src/errors.js';
+import { isAllowedUrl, validateFragment, validateFragments } from '../src/fragment.js';
 
 describe('isAllowedUrl', () => {
   it('accepts http', () => {
@@ -60,44 +60,35 @@ describe('validateFragment', () => {
   });
 
   it('rejects attrs not allowed for the tag', () => {
-    expect(() =>
-      validateFragment({ tag: 'span', text: 'x', attrs: { href: '/x' } }, '/f'),
-    ).toThrow(/does not allow attribute/);
-    expect(() =>
-      validateFragment({ tag: 'p', text: 'x', attrs: { class: 'foo' } }, '/f'),
-    ).toThrow(/forbidden/);
+    expect(() => validateFragment({ tag: 'span', text: 'x', attrs: { href: '/x' } }, '/f')).toThrow(
+      /does not allow attribute/,
+    );
+    expect(() => validateFragment({ tag: 'p', text: 'x', attrs: { class: 'foo' } }, '/f')).toThrow(
+      /forbidden/,
+    );
   });
 
   it('rejects non-string attrs', () => {
-    expect(() =>
-      validateFragment({ tag: 'a', text: 'x', attrs: { href: 42 } }, '/f'),
-    ).toThrow(/must be a string/);
+    expect(() => validateFragment({ tag: 'a', text: 'x', attrs: { href: 42 } }, '/f')).toThrow(
+      /must be a string/,
+    );
   });
 
   it('rejects javascript: href', () => {
     expect(() =>
-      validateFragment(
-        { tag: 'a', text: 'x', attrs: { href: 'javascript:alert(1)' } },
-        '/f',
-      ),
+      validateFragment({ tag: 'a', text: 'x', attrs: { href: 'javascript:alert(1)' } }, '/f'),
     ).toThrow(SpecError);
   });
 
   it('rejects javascript: src on img', () => {
     expect(() =>
-      validateFragment(
-        { tag: 'img', attrs: { src: 'javascript:alert(1)', alt: 'x' } },
-        '/f',
-      ),
+      validateFragment({ tag: 'img', attrs: { src: 'javascript:alert(1)', alt: 'x' } }, '/f'),
     ).toThrow(SpecError);
   });
 
   it('requires rel=noopener noreferrer for target=_blank', () => {
     expect(() =>
-      validateFragment(
-        { tag: 'a', text: 'x', attrs: { href: '/x', target: '_blank' } },
-        '/f',
-      ),
+      validateFragment({ tag: 'a', text: 'x', attrs: { href: '/x', target: '_blank' } }, '/f'),
     ).toThrow(/noopener.*noreferrer/);
   });
 
@@ -164,7 +155,13 @@ describe('validateFragments', () => {
 
   it('reports correct path on bad fragment', () => {
     try {
-      validateFragments([{ tag: 'strong', text: 'x' }, { tag: 'script', text: 'y' }], '/f');
+      validateFragments(
+        [
+          { tag: 'strong', text: 'x' },
+          { tag: 'script', text: 'y' },
+        ],
+        '/f',
+      );
       expect.fail();
     } catch (e) {
       expect((e as SpecError).path).toBe('/f/1');

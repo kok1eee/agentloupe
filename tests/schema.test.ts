@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { buildSchema, buildSchemaMarkdown } from '../src/schema.js';
 
 describe('buildSchema', () => {
@@ -47,7 +47,9 @@ describe('buildSchema', () => {
 
   it('box_shadow is described', () => {
     const s = buildSchema() as unknown as {
-      $defs?: { layer?: { oneOf?: Array<{ properties?: Record<string, { description?: string }> }> } };
+      $defs?: {
+        layer?: { oneOf?: Array<{ properties?: Record<string, { description?: string }> }> };
+      };
     };
     const box = (s.$defs?.layer?.oneOf ?? []).find((d) => d.properties?.box_shadow);
     expect(box?.properties?.box_shadow?.description).toContain('box-shadow');

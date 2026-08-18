@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { loadSpec, parseInput, validateSpec, detectFormat } from '../src/spec.js';
+import { describe, expect, it } from 'vitest';
 import { SpecError } from '../src/errors.js';
+import { detectFormat, loadSpec, parseInput, validateSpec } from '../src/spec.js';
 
 describe('detectFormat', () => {
   it('detects JSON', () => {
@@ -233,7 +233,9 @@ describe('validateSpec — children recursion', () => {
         },
       ],
     });
-    expect(errors.some((e) => e.code === 'unknown_field' && e.path.includes('children'))).toBe(true);
+    expect(errors.some((e) => e.code === 'unknown_field' && e.path.includes('children'))).toBe(
+      true,
+    );
   });
 });
 

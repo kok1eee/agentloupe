@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { createHash } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
 import { render, renderWithMeta } from '../src/render_html.js';
 import { loadSpec } from '../src/spec.js';
-import { createHash } from 'crypto';
 
 const CANONICAL = `
 layers:

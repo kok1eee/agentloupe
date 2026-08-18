@@ -11,21 +11,21 @@
  */
 
 import * as YAML from 'yaml';
-import { SpecError, levenshtein, jsonPointer } from './errors.js';
 import { parseBoxShadow, parseColor } from './box_shadow.js';
+import { levenshtein, SpecError } from './errors.js';
+import { isAllowedUrl, validateFragments } from './fragment.js';
 import { validateTransforms } from './transform.js';
-import { validateFragments, isAllowedUrl } from './fragment.js';
 import type {
-  Spec,
-  Layer,
   BoxLayer,
+  GridSpec,
   HeadingLayer,
-  ParagraphLayer,
-  LinkLayer,
   ImageLayer,
   InputLayer,
+  Layer,
+  LinkLayer,
   ListLayer,
-  GridSpec,
+  ParagraphLayer,
+  Spec,
 } from './types.js';
 
 /**
@@ -38,27 +38,44 @@ const SPEC_KEYS = new Set(['layers']);
  */
 const LAYER_KEYS: Record<string, ReadonlySet<string>> = {
   box: new Set([
-    'type', 'id', 'grid', 'background', 'radius', 'box_shadow', 'pad', 'gap',
-    'transform', 'fragments', 'children',
+    'type',
+    'id',
+    'grid',
+    'background',
+    'radius',
+    'box_shadow',
+    'pad',
+    'gap',
+    'transform',
+    'fragments',
+    'children',
   ]),
-  heading: new Set([
-    'type', 'id', 'grid', 'text', 'size', 'weight', 'color', 'align', 'transform',
-  ]),
+  heading: new Set(['type', 'id', 'grid', 'text', 'size', 'weight', 'color', 'align', 'transform']),
   paragraph: new Set([
-    'type', 'id', 'grid', 'text', 'size', 'color', 'align', 'transform', 'fragments',
+    'type',
+    'id',
+    'grid',
+    'text',
+    'size',
+    'color',
+    'align',
+    'transform',
+    'fragments',
   ]),
-  link: new Set([
-    'type', 'id', 'grid', 'text', 'href', 'variant', 'target', 'transform',
-  ]),
+  link: new Set(['type', 'id', 'grid', 'text', 'href', 'variant', 'target', 'transform']),
   image: new Set([
-    'type', 'id', 'grid', 'src', 'alt', 'width', 'height', 'object_fit', 'transform',
+    'type',
+    'id',
+    'grid',
+    'src',
+    'alt',
+    'width',
+    'height',
+    'object_fit',
+    'transform',
   ]),
-  input: new Set([
-    'type', 'id', 'grid', 'input_type', 'placeholder', 'name', 'transform',
-  ]),
-  list: new Set([
-    'type', 'id', 'grid', 'variant', 'items', 'transform',
-  ]),
+  input: new Set(['type', 'id', 'grid', 'input_type', 'placeholder', 'name', 'transform']),
+  list: new Set(['type', 'id', 'grid', 'variant', 'items', 'transform']),
 };
 
 /**

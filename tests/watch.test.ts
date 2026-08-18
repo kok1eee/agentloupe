@@ -1,7 +1,7 @@
-import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderOnce } from '../src/watch.js';
 
 let tmpDir: string;
@@ -16,11 +16,7 @@ describe('renderOnce', () => {
   it('writes HTML for a valid spec', async () => {
     const specPath = path.join(tmpDir, 'spec.yml');
     const outPath = path.join(tmpDir, 'out.html');
-    fs.writeFileSync(
-      specPath,
-      `layers:\n  - type: heading\n    text: "hello"\n`,
-      'utf-8',
-    );
+    fs.writeFileSync(specPath, `layers:\n  - type: heading\n    text: "hello"\n`, 'utf-8');
     await renderOnce(specPath, outPath, '0.1.0');
     expect(fs.existsSync(outPath)).toBe(true);
     const html = fs.readFileSync(outPath, 'utf-8');
@@ -33,11 +29,7 @@ describe('renderOnce', () => {
     const specPath = path.join(tmpDir, 'spec.yml');
     const outPath = path.join(tmpDir, 'out.html');
     // First, render a valid spec
-    fs.writeFileSync(
-      specPath,
-      `layers:\n  - type: heading\n    text: "good"\n`,
-      'utf-8',
-    );
+    fs.writeFileSync(specPath, `layers:\n  - type: heading\n    text: "good"\n`, 'utf-8');
     await renderOnce(specPath, outPath, '0.1.0');
     const goodHtml = fs.readFileSync(outPath, 'utf-8');
     expect(goodHtml).toContain('good');

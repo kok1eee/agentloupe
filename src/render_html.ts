@@ -10,9 +10,21 @@
  * is deferred to v0.2 per design v0.4 §5.5).
  */
 
-import type { Spec, Layer, BoxLayer, HeadingLayer, ParagraphLayer, LinkLayer, ImageLayer, InputLayer, ListLayer, RenderMeta, RenderOutput } from './types.js';
-import { VERSION } from './version.js';
 import { serializeTransforms } from './transform.js';
+import type {
+  BoxLayer,
+  HeadingLayer,
+  ImageLayer,
+  InputLayer,
+  Layer,
+  LinkLayer,
+  ListLayer,
+  ParagraphLayer,
+  RenderMeta,
+  RenderOutput,
+  Spec,
+} from './types.js';
+import { VERSION } from './version.js';
 
 const DEFAULT_VERSION = VERSION;
 
@@ -51,13 +63,13 @@ function renderCss(spec: Spec): string {
   const rules: string[] = [];
   rules.push('* { box-sizing: border-box; }');
   rules.push('html, body { margin: 0; padding: 0; }');
-  rules.push('body { font-family: ' + defaultFontFamily() + '; color: ' + defaultColor() + '; }');
+  rules.push(`body { font-family: ${defaultFontFamily()}; color: ${defaultColor()}; }`);
   rules.push(renderRootGrid(spec));
   for (let i = 0; i < spec.layers.length; i++) {
     const layer = spec.layers[i];
     if (layer) rules.push(renderLayerCss(layer, `L${i}`));
   }
-  return rules.join('\n') + '\n';
+  return `${rules.join('\n')}\n`;
 }
 
 /**
@@ -81,22 +93,22 @@ function renderRootGrid(spec: Spec): string {
 
 function renderLayerCss(layer: Layer, prefix: string): string {
   const css: string[] = [];
-  css.push(gridDecl(layer, prefix));
-  css.push(boxDecls(layer, prefix));
+  css.push(gridDecl(layer));
+  css.push(boxDecls(layer));
   if ('transform' in layer && layer.transform && layer.transform.length > 0) {
     css.push(`  transform: ${escapeCssValue(serializeTransforms(layer.transform))};`);
   }
   return `.${prefix} { ${css.filter((s) => s.trim().length > 0).join('\n  ')} }`;
 }
 
-function gridDecl(layer: Layer, prefix: string): string {
+function gridDecl(layer: Layer): string {
   if (!layer.grid) return '';
   const col = layer.grid.col;
   const span = layer.grid.span;
   return `grid-column: ${col} / span ${span};`;
 }
 
-function boxDecls(layer: Layer, prefix: string): string {
+function boxDecls(layer: Layer): string {
   const decls: string[] = [];
   if (layer.type === 'box') {
     if (layer.background) decls.push(`background: ${escapeCssValue(layer.background)};`);
@@ -108,7 +120,8 @@ function boxDecls(layer: Layer, prefix: string): string {
   }
   if (layer.type === 'heading' || layer.type === 'paragraph') {
     if (typeof layer.size === 'number') decls.push(`font-size: ${layer.size}px;`);
-    if ('weight' in layer && typeof layer.weight === 'number') decls.push(`font-weight: ${layer.weight};`);
+    if ('weight' in layer && typeof layer.weight === 'number')
+      decls.push(`font-weight: ${layer.weight};`);
     if (layer.color) decls.push(`color: ${escapeCssValue(layer.color)};`);
     if (layer.align) decls.push(`text-align: ${layer.align};`);
   }
@@ -160,9 +173,7 @@ function renderLayer(layer: Layer, prefix: string): string {
 
 function renderBox(layer: BoxLayer, prefix: string): string {
   const idAttr = layer.id ? ` id="${escapeHtml(layer.id)}"` : '';
-  const children = (layer.children ?? []).map((c, i) =>
-    renderLayer(c, `${prefix}_c${i}`),
-  );
+  const children = (layer.children ?? []).map((c, i) => renderLayer(c, `${prefix}_c${i}`));
   const childCss = (layer.children ?? []).map((c, i) => renderLayerCss(c, `${prefix}_c${i}`));
   // Inline the child CSS via a style block to keep render() pure.
   const inner = children.join('\n');

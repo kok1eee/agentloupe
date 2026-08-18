@@ -1,8 +1,8 @@
-import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
-import { spawnSync } from 'child_process';
+import { spawnSync } from 'node:child_process';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const CLI = path.resolve(__dirname, '../src/cli.ts');
 
@@ -92,11 +92,7 @@ describe('CLI end-to-end (render + validate)', () => {
   it('render writes HTML for valid spec', () => {
     const spec = path.join(tmpDir, 'spec.yml');
     const out = path.join(tmpDir, 'out.html');
-    fs.writeFileSync(
-      spec,
-      `layers:\n  - type: heading\n    text: "hello"\n`,
-      'utf-8',
-    );
+    fs.writeFileSync(spec, `layers:\n  - type: heading\n    text: "hello"\n`, 'utf-8');
     const r = run(['render', spec, '-o', out]);
     expect(r.status).toBe(0);
     expect(fs.existsSync(out)).toBe(true);
@@ -108,11 +104,7 @@ describe('CLI end-to-end (render + validate)', () => {
   it('render accepts --output (long form) and works', () => {
     const spec = path.join(tmpDir, 'spec.yml');
     const out = path.join(tmpDir, 'out.html');
-    fs.writeFileSync(
-      spec,
-      `layers:\n  - type: heading\n    text: "long-flag"\n`,
-      'utf-8',
-    );
+    fs.writeFileSync(spec, `layers:\n  - type: heading\n    text: "long-flag"\n`, 'utf-8');
     const r = run(['render', spec, '--output', out]);
     expect(r.status).toBe(0);
     expect(fs.existsSync(out)).toBe(true);
@@ -120,11 +112,7 @@ describe('CLI end-to-end (render + validate)', () => {
 
   it('validate exits 0 for valid spec', () => {
     const spec = path.join(tmpDir, 'spec.yml');
-    fs.writeFileSync(
-      spec,
-      `layers:\n  - type: heading\n    text: "ok"\n`,
-      'utf-8',
-    );
+    fs.writeFileSync(spec, `layers:\n  - type: heading\n    text: "ok"\n`, 'utf-8');
     const r = run(['validate', spec]);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('OK');
@@ -132,11 +120,7 @@ describe('CLI end-to-end (render + validate)', () => {
 
   it('validate --json exits 1 with errors for invalid spec', () => {
     const spec = path.join(tmpDir, 'spec.yml');
-    fs.writeFileSync(
-      spec,
-      `layers:\n  - type: unknown_type\n    text: "x"\n`,
-      'utf-8',
-    );
+    fs.writeFileSync(spec, `layers:\n  - type: unknown_type\n    text: "x"\n`, 'utf-8');
     const r = run(['validate', spec, '--json']);
     expect(r.status).toBe(1);
     const json = JSON.parse(r.stdout);

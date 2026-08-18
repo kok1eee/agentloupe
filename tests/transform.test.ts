@@ -1,15 +1,15 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { SpecError } from '../src/errors.js';
 import {
-  validateTransformEntry,
-  validateTransforms,
+  ANGLE_FUNCTIONS,
+  LENGTH_FUNCTIONS,
+  NUMBER_FUNCTIONS,
   serializeTransformEntry,
   serializeTransforms,
   TRANSFORM_FUNCTIONS,
-  LENGTH_FUNCTIONS,
-  ANGLE_FUNCTIONS,
-  NUMBER_FUNCTIONS,
+  validateTransformEntry,
+  validateTransforms,
 } from '../src/transform.js';
-import { SpecError } from '../src/errors.js';
 
 describe('validateTransformEntry', () => {
   it('accepts translateX with px', () => {
@@ -38,10 +38,7 @@ describe('validateTransformEntry', () => {
   });
 
   it('accepts translate3d with px', () => {
-    const e = validateTransformEntry(
-      { translate3d: [10, 20, 30], unit: 'px' },
-      '/transform/0',
-    );
+    const e = validateTransformEntry({ translate3d: [10, 20, 30], unit: 'px' }, '/transform/0');
     expect(e).toEqual({ translate3d: [10, 20, 30], unit: 'px' });
   });
 
@@ -92,7 +89,9 @@ describe('validateTransformEntry', () => {
 
   it('rejects translate3d wrong arity', () => {
     expect(() => validateTransformEntry({ translate3d: [1, 2], unit: 'px' }, '/t/0')).toThrow();
-    expect(() => validateTransformEntry({ translate3d: [1, 2, 3, 4], unit: 'px' }, '/t/0')).toThrow();
+    expect(() =>
+      validateTransformEntry({ translate3d: [1, 2, 3, 4], unit: 'px' }, '/t/0'),
+    ).toThrow();
   });
 
   it('rejects translate3d non-numeric', () => {
@@ -150,9 +149,9 @@ describe('serializeTransformEntry', () => {
   });
 
   it('serializes translate3d', () => {
-    expect(
-      serializeTransformEntry({ translate3d: [10, 20, 30], unit: 'px' }),
-    ).toBe('translate3d(10px, 20px, 30px)');
+    expect(serializeTransformEntry({ translate3d: [10, 20, 30], unit: 'px' })).toBe(
+      'translate3d(10px, 20px, 30px)',
+    );
   });
 });
 

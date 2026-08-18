@@ -94,10 +94,7 @@ export const NUMBER_FUNCTIONS: ReadonlySet<TransformFunction> = new Set([
  *   - { <function>: number, unit: 'deg' | 'rad' | 'turn' } for angle functions
  *   - { <function>: number }                        for unitless scale
  */
-export function validateTransformEntry(
-  entry: unknown,
-  path: string,
-): TransformEntry {
+export function validateTransformEntry(entry: unknown, path: string): TransformEntry {
   if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
     throw new SpecError({
       code: 'invalid_transform',
@@ -248,10 +245,7 @@ export function validateTransformEntry(
 /**
  * Validate an array of transform entries.
  */
-export function validateTransforms(
-  entries: unknown,
-  path: string,
-): TransformEntry[] {
+export function validateTransforms(entries: unknown, path: string): TransformEntry[] {
   if (entries === undefined || entries === null) return [];
   if (!Array.isArray(entries)) {
     throw new SpecError({

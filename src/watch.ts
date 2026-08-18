@@ -8,11 +8,11 @@
  * No HTTP server, no SSE, no live-reload script in v0.1.
  */
 
-import * as fs from 'fs';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import chokidar from 'chokidar';
-import { loadSpec } from './spec.js';
 import { renderWithMeta } from './render_html.js';
+import { loadSpec } from './spec.js';
 
 const DEBOUNCE_MS = 100;
 
@@ -63,9 +63,7 @@ export async function startWatch(opts: WatchOptions): Promise<void> {
     process.stderr.write(`[agentloupe] watch error: ${msg}\n`);
   });
 
-  process.stdout.write(
-    `[agentloupe] watching ${specPath} → ${outputPath} (Ctrl-C to stop)\n`,
-  );
+  process.stdout.write(`[agentloupe] watching ${specPath} → ${outputPath} (Ctrl-C to stop)\n`);
 
   // Graceful shutdown
   const shutdown = async () => {
@@ -84,7 +82,11 @@ export async function startWatch(opts: WatchOptions): Promise<void> {
 /**
  * Render the spec once. On error, dump to stderr and KEEP the last output.
  */
-export async function renderOnce(specPath: string, outputPath: string, version: string): Promise<void> {
+export async function renderOnce(
+  specPath: string,
+  outputPath: string,
+  version: string,
+): Promise<void> {
   let content: string;
   try {
     content = fs.readFileSync(specPath, 'utf-8');
@@ -98,7 +100,9 @@ export async function renderOnce(specPath: string, outputPath: string, version: 
     // Per design v0.4 §5.1: emit SpecError[] as JSON to stderr so the
     // orchestrator can parse it.
     const errorJson = JSON.stringify(errors.map((e) => e.toJSON()));
-    process.stderr.write(`[agentloupe] ${errors.length} error(s) in ${path.basename(specPath)}: ${errorJson}\n`);
+    process.stderr.write(
+      `[agentloupe] ${errors.length} error(s) in ${path.basename(specPath)}: ${errorJson}\n`,
+    );
     return; // do NOT overwrite last good output
   }
 
@@ -109,9 +113,7 @@ export async function renderOnce(specPath: string, outputPath: string, version: 
 
   try {
     fs.writeFileSync(outputPath, html, 'utf-8');
-    process.stdout.write(
-      `[agentloupe] ${new Date().toISOString()} rendered → ${outputPath}\n`,
-    );
+    process.stdout.write(`[agentloupe] ${new Date().toISOString()} rendered → ${outputPath}\n`);
   } catch (e) {
     process.stderr.write(`[agentloupe] write failed: ${(e as Error).message}\n`);
   }
