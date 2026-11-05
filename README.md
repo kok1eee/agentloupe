@@ -1,5 +1,19 @@
 # agentloupe — Loop engineering
 
+> **Archived — merged into [pailow](https://github.com/kok1eee/pailow).**
+>
+> agentloupe only duplicated the layout-iteration idea on top of a weaker
+> enforcement model: it emitted HTML from a fixed set of primitives but could
+> not verify what the browser actually drew, so it could not tell you whether a
+> box was in the right place.
+>
+> pailow now does the part that matters — render, **measure the real pixels**,
+> report where the ink actually landed, and fix what is safe to fix
+> (`pailow inspect`). HTML output is out of scope for pailow by design: the
+> rendered PNG is the source of truth.
+>
+> This repository stays public and read-only for reference. Use pailow.
+
 A agentic layout tool: write a structured spec, get pixel-perfect HTML+CSS that an agent can iterate on.
 
 > **Loop engineering** — name-coined from `agentloupe` (agent + loupe = the magnifying glass an agent uses to look at and fix layouts). The pun works in both English ("agent's loupe") and Japanese (エージェント + ループ = "agent that loops / loop engineering").
